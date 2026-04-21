@@ -53,14 +53,31 @@ illustrate_unipartite(graph = g, layout = "coords")
 # Report the top 5 stations by total riders arriving.
 # Hint: activate the edges, use .N()$name[ .E()$to ] to get destination names,
 # then group_by() and summarize().
-
-
+g %>%
+  activate("edges") %>%
+  mutate(to_station = .N()$name[.E()$to]) %>%
+  as_tibble() %>%
+  group_by(to_station) %>%
+  summarize(total_riders = sum(weight), .groups = "drop") %>%
+  arrange(desc(total_riders)) %>%
+  slice_head(n = 5)
 
 ## LC 1.2 --------------------------------------------------------
 # Does the top-receiving station change when you look only at bus edges?
 # Filter the graph to bus edges only, then re-calculate total incoming ridership.
 # How does the ranking shift compared to LC 1.1?
 
+q1_2 <- g %>%
+  activate("edges") %>%
+  filter(line == "bus") %>%
+  mutate(to_station = .N()$name[.E()$to]) %>%
+  as_tibble() %>%
+  group_by(to_station) %>%
+  summarize(total_riders = sum(weight), .groups = "drop") %>%
+  arrange(desc(total_riders)) %>%
+  slice_head(n = 5)
+
+q1_2
 
 
 # 2. Local Neighborhood: How many stops can you reach? ######
@@ -130,6 +147,33 @@ illustrate_unipartite(graph = g, layout = "coords")
 # List all station names along the route, in order.
 # Visualize the route with illustrate_unipartite().
 
+# shortest path
+x <- g %>%
+  morph(
+    to_shortest_path,
+    from = which(.N()$name == "oldbury"),
+    to   = which(.N()$name == "depot_north"),
+    mode = "out"
+  )
+
+# station names along the route
+route_nodes <- x$shortest_path %>%
+  activate("nodes") %>%
+  as_tibble() %>%
+  select(name)
+
+route_nodes
+
+# number of legs
+route_legs <- x$shortest_path %>%
+  activate("edges") %>%
+  as_tibble() %>%
+  summarize(legs = n())
+
+route_legs
+
+# visualize
+illustrate_unipartite(x$shortest_path, layout = "coords")
 
 
 ## LC 4.2 --------------------------------------------------------
@@ -140,7 +184,38 @@ illustrate_unipartite(graph = g, layout = "coords")
 # who depend on accessible infrastructure?
 # Visualize the route with illustrate_unipartite().
 
+# shortest path
+y <- g %>%
+  morph(
+    to_shortest_path,
+    from = which(.N()$name == "airside"),
+    to   = which(.N()$name == "greenway"),
+    mode = "out"
+  )
 
+# station names along the path
+route_nodes_42 <- y$shortest_path %>%
+  activate("nodes") %>%
+  as_tibble()
+
+route_nodes_42
+
+# intermediate stations only
+intermediate_access <- route_nodes_42 %>%
+  filter(!name %in% c("airside", "greenway")) %>%
+  select(name, accessibility)
+
+intermediate_access
+
+# count high accessibility stations
+high_access_count <- intermediate_access %>%
+  filter(accessibility == "high") %>%
+  summarize(high_access_count = n())
+
+high_access_count
+
+# visualize
+illustrate_unipartite(y$shortest_path, layout = "coords")
 
 # 5. Zone-level Analysis: How does ridership vary by zone? ###########
 

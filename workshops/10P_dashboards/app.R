@@ -78,7 +78,7 @@ server = function(input, output, session){
     # Return filtered dataframe
     df
   })
-
+  
   
   # ----------------------------------------------------------------
   # Output rendering

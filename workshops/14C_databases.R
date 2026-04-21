@@ -10,7 +10,7 @@ library(dplyr)
 library(readr)
 library(sf)
 library(ggplot2)
-library(viridis)
+library(viridis)# for color palettes
 library(gstat) # new package for spatial smoothing
 library(ggpubr) # new package for bundling charts
 

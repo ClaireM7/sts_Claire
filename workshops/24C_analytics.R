@@ -85,7 +85,10 @@ edges = read_csv("data/committees/edgelist.csv")
 co
 mem
 
-edges
+co %>% glimpse()
+mem %>% glimpse()
+
+edges %>% glimpse()
 
 ## 0.3 Making a tidygraph ###############################
 
@@ -106,7 +109,7 @@ g = tbl_graph(nodes = nodes, edges = edges,
               node_key = "name")
 
 
-g
+g %>% activate("edges")
 
 
 # Let's save this tidygraph object as a compressed .rds file
@@ -235,6 +238,7 @@ g %>%
     memberships = sum(weight),
     # Count up the unique members  
     people = to %>% unique() %>% length())
+
 
 
 # What about the gender distribution of these committees?

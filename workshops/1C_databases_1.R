@@ -49,6 +49,7 @@ planes = read_csv("data/planes.csv")
 flights = read_csv("data/flights.csv")
 weather = read_csv("data/weather.csv")
 airports = read_csv("data/airports.csv")
+
 # Note: flights is a really big table.
 # If it's too big for your R session, take a random sample of 20000 rows, like so.
 flights = read_csv("data/flights.csv") %>% sample_n(size = 20000)
@@ -71,8 +72,9 @@ View(flights)
 
 # Learning Check:
 # What does a row refer to in the 'flights' dataset? 
+## specific flight
 # What does a row mean in the 'weather' dataset?
-
+## weather
 
 
 ## 0.2 Using Pipelines ####################################
@@ -86,7 +88,8 @@ View(flights)
 head(flights)
 flights %>% head()
 
-
+# control shift M %>% 
+# |>|>
 ## LC 2 ######################################################
 
 # Learning Check:
@@ -96,8 +99,7 @@ flights %>% head()
 
 mean(weather$precip)
 weather$precip %>% mean()
-
-
+## same but pipelines has the same order of our thinking
 
 unique(weather$month) # ooh, a new function - what does unique() do?
 weather$month %>% unique()
@@ -148,8 +150,9 @@ flights %>%
 flights %>%
   select(contains("e"))
 
-
-
+#chunk 5
+flights %>% 
+  slice(1:2)
 
 ## LC 4 #############################################
 
